@@ -1,0 +1,3 @@
+/mnt/c/Users/linje/Downloads/Project/bounty-board-cpp-starter/bounty-board-cpp-starter/build/CMakeFiles/bounty_board_server.dir
+/mnt/c/Users/linje/Downloads/Project/bounty-board-cpp-starter/bounty-board-cpp-starter/build/CMakeFiles/edit_cache.dir
+/mnt/c/Users/linje/Downloads/Project/bounty-board-cpp-starter/bounty-board-cpp-starter/build/CMakeFiles/rebuild_cache.dir
