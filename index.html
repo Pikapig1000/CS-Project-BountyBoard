@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Bounty Hunters — Work worth pursuing</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=DM+Sans:wght@400;500;600;700&family=Fraunces:opsz,wght@9..144,600;9..144,700&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <header class="topbar">
+      <a class="brand" href="#"><span class="brand-mark">B</span>Bounty Hunters</a>
+      <nav class="main-nav" aria-label="Main navigation">
+        <a class="active" href="#discover">Discover tasks</a>
+        <a href="#how-it-works">How it works</a>
+        <a href="#reviews">Reviews</a>
+      </nav>
+      <div class="nav-actions">
+        <button class="icon-button notification" aria-label="Notifications">♧<i></i></button>
+        <button class="avatar-button" aria-label="Your profile">AM</button>
+        <button class="post-button" id="postTask">Post a task <span>+</span></button>
+      </div>
+    </header>
+
+    <main>
+      <section class="hero" id="discover">
+        <div class="hero-copy">
+          <p class="eyebrow">THE OPEN TASK MARKETPLACE</p>
+          <h1>Good work is<br /><em>out there.</em></h1>
+          <p class="hero-text">Find a bounty worth your time, or put your next big task in front of people who can make it happen.</p>
+          <div class="search-wrap">
+            <span class="search-icon">⌕</span>
+            <input id="taskSearch" type="search" placeholder="What do you want to work on?" autocomplete="off" />
+            <button id="searchButton">Search</button>
+          </div>
+          <div class="popular"><span>Popular:</span><button data-query="Website">Website design</button><button data-query="Writing">Writing</button><button data-query="Marketing">Marketing</button></div>
+        </div>
+        <aside class="hero-card">
+          <div class="card-topline"><span class="live-dot"></span> LIVE BOUNTY <span>02:14:09</span></div>
+          <div class="bounty-orb">✦</div>
+          <p class="mini-label">FEATURED TASK</p>
+          <h2>Build a brand that<br />feels alive.</h2>
+          <div class="featured-bottom"><div class="stacked-avatars"><span>J</span><span>S</span><span>M</span></div><strong>$1,200</strong></div>
+        </aside>
+      </section>
+
+      <section class="categories" aria-label="Task categories">
+        <div class="section-heading"><p class="eyebrow">EXPLORE BY CRAFT</p><h2>Pick your pursuit.</h2></div>
+        <div class="category-grid" id="categoryGrid">
+          <button class="category-card selected" data-category="All"><b>✦</b><span>All bounties</span><small>48 open</small></button>
+          <button class="category-card" data-category="Design"><b>◒</b><span>Design & creative</span><small>12 open</small></button>
+          <button class="category-card" data-category="Development"><b>⌘</b><span>Development</span><small>9 open</small></button>
+          <button class="category-card" data-category="Writing"><b>✎</b><span>Writing & research</span><small>11 open</small></button>
+          <button class="category-card" data-category="Marketing"><b>↗</b><span>Marketing</span><small>8 open</small></button>
+          <button class="category-card" data-category="Business"><b>◇</b><span>Business help</span><small>8 open</small></button>
+        </div>
+      </section>
+
+      <section class="task-section">
+        <div class="task-toolbar">
+          <div><p class="eyebrow">OPEN BOUNTIES</p><h2><span id="resultCount">48</span> tasks ready to claim</h2></div>
+          <label class="sort-label">Sort by <select id="sortTasks"><option value="recommended">Recommended</option><option value="highest">Highest budget</option><option value="newest">Newest first</option></select></label>
+        </div>
+        <div class="task-list" id="taskList"></div>
+        <div class="empty-state" id="emptyState" hidden><span>⌕</span><h3>No bounties found</h3><p>Try another search or browse all crafts.</p><button id="clearFilters">Clear filters</button></div>
+        <button class="load-more" id="loadMore">Load more bounties <span>↓</span></button>
+      </section>
+
+      <section class="workflow" id="how-it-works">
+        <div><p class="eyebrow">ONE CLEAR PATH</p><h2>Made for the<br />handshake <em>after</em><br />the work.</h2></div>
+        <div class="steps"><article><span>01</span><h3>Set the bounty</h3><p>Post a focused task with a fixed, upfront price. No vague scopes or surprise negotiations.</p></article><article><span>02</span><h3>Find your match</h3><p>Browse capable hunters, chat directly, and choose the person who gets the mission.</p></article><article><span>03</span><h3>Close the loop</h3><p>Approve great work, pay with confidence, and leave a review that makes good reputations travel.</p></article></div>
+      </section>
+
+      <section class="reviews" id="reviews"><div class="review-intro"><p class="eyebrow">BUILT ON GOOD WORDS</p><h2>People remember<br />who showed up.</h2><p>Every finished bounty becomes a chance to build a reputation both sides can count on.</p><button id="reviewButton">See community reviews →</button></div><figure class="review-card"><div class="quote-mark">“</div><blockquote>Best kind of collaboration: clear, capable, and genuinely enjoyable. I had exactly what I needed by Friday.</blockquote><figcaption><span class="review-avatar">LK</span><div><strong>Leah Kim</strong><small>Founder, Field Notes Co. &nbsp; <b>★★★★★</b></small></div></figcaption></figure></section>
+    </main>
+
+    <footer><a class="brand" href="#"><span class="brand-mark">B</span>Bounty Hunters</a><p>© 2024 Bounty Hunters. Work worth pursuing.</p><div><a href="#">Guidelines</a><a href="#">Trust & safety</a><a href="#">Help center</a></div></footer>
+
+    <dialog id="taskModal"><form method="dialog" class="modal"><button class="close" value="cancel" aria-label="Close">×</button><p class="eyebrow">CREATE A BOUNTY</p><h2>Put good work<br />on the map.</h2><label>What needs doing?<input id="newTaskTitle" required placeholder="e.g. Design a landing page" /></label><label>Fixed bounty amount<input id="newTaskBudget" required type="number" min="1" placeholder="750" /></label><label>Category<select id="newTaskCategory"><option>Design</option><option>Development</option><option>Writing</option><option>Marketing</option><option>Business</option></select></label><button class="create-task" id="createTask" value="default">Publish bounty →</button></form></dialog>
+    <dialog id="messageModal"><div class="message-modal"><button class="close" id="closeMessage" aria-label="Close">×</button><div class="chat-head"><span class="profile-gradient">SL</span><div><strong id="chatName">Sasha Lin</strong><small>Task provider · Usually replies in an hour</small></div></div><div class="messages"><div class="message received">Hey! Thanks for your interest. I’d love to hear how you’d approach this.</div><div class="message sent">I’ve got a few ideas already — I can share a first direction tomorrow.</div><div class="message received">That sounds perfect. Looking forward to it!</div></div><form class="compose" id="compose"><input placeholder="Write a message..." required /><button>↑</button></form></div></dialog>
+    <script src="app.js"></script>
+  </body>
+</html>
