@@ -1,0 +1,82 @@
+[
+  {
+    "seedKey": "mow-lawn",
+    "hostUsername": "hostdemo",
+    "title": "Help me mow my front and back lawn",
+    "description": "Need someone to mow a small front and back yard this weekend. I have a mower you can use.",
+    "category": "Yard Work",
+    "budget": 35,
+    "paymentMethod": "Cash",
+    "deadline": "2026-10-10",
+    "status": "open"
+  },
+  {
+    "seedKey": "dog-sit",
+    "hostUsername": "noah",
+    "title": "Dog sit for a few hours Saturday afternoon",
+    "description": "Watch my friendly medium-sized dog at my house for about four hours and take him on one short walk.",
+    "category": "Pet Care",
+    "budget": 45,
+    "paymentMethod": "Cash App",
+    "deadline": "2026-10-10",
+    "status": "open"
+  },
+  {
+    "seedKey": "babysit-evening",
+    "hostUsername": "maya",
+    "title": "Babysit two kids Friday evening",
+    "description": "Looking for someone responsible to watch two school-age children for about four hours Friday evening.",
+    "category": "Childcare",
+    "budget": 70,
+    "paymentMethod": "Zelle",
+    "deadline": "2026-10-09",
+    "status": "open"
+  },
+  {
+    "seedKey": "garage-clean",
+    "hostUsername": "hostdemo",
+    "title": "Help clean and organize my garage",
+    "description": "Need help sweeping, sorting boxes, and organizing a one-car garage. Should take around two hours.",
+    "category": "Cleaning",
+    "budget": 50,
+    "paymentMethod": "Cash",
+    "deadline": "2026-10-12",
+    "status": "open"
+  },
+  {
+    "seedKey": "move-couch",
+    "hostUsername": "noah",
+    "title": "Help move a couch upstairs",
+    "description": "Need one extra person to help carry a couch from the first floor to an upstairs room. Quick job.",
+    "category": "Errands & Moving",
+    "budget": 30,
+    "paymentMethod": "Cash",
+    "deadline": "2026-10-11",
+    "status": "open"
+  },
+  {
+    "seedKey": "grocery-pickup",
+    "hostUsername": "maya",
+    "title": "Pick up groceries and drop them off",
+    "description": "Pick up a prepaid grocery order and bring it to my home. The store is about 10 minutes away.",
+    "category": "Errands & Moving",
+    "budget": 25,
+    "paymentMethod": "Cash App",
+    "deadline": "2026-10-08",
+    "status": "open"
+  },
+  {
+    "seedKey": "dog-walk-demo",
+    "hostUsername": "hostdemo",
+    "title": "Walk my dog around the neighborhood",
+    "description": "Completed demo task used to show ratings and reviews.",
+    "category": "Pet Care",
+    "budget": 20,
+    "paymentMethod": "Cash",
+    "deadline": "2026-09-25",
+    "status": "completed",
+    "assignedClientUsername": "clientdemo",
+    "hostCompleted": true,
+    "clientCompleted": true
+  }
+]
