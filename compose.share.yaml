@@ -1,0 +1,22 @@
+# Use together with compose.yaml for a protected, shared demo.
+services:
+  web:
+    environment:
+      BB_DEMO_URL: ${NGROK_URL:?Set NGROK_URL in your private .env file}
+
+  ngrok:
+    image: ngrok/ngrok:latest
+    command:
+      - http
+      - http://web:5000
+      - --url
+      - ${NGROK_URL:?Set NGROK_URL in your private .env file}
+      - --traffic-policy-file
+      - /run/tunnel-config/policy.json
+    environment:
+      NGROK_AUTHTOKEN: ${NGROK_AUTHTOKEN:?Set NGROK_AUTHTOKEN in your private .env file}
+    volumes:
+      - tunnel-config:/run/tunnel-config:ro
+    depends_on:
+      web:
+        condition: service_healthy

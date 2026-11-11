@@ -1,0 +1,14 @@
+# Send only the files needed to build the app.
+**
+!Dockerfile
+!requirements.txt
+!manage.py
+!index.html
+!app.js
+!style.css
+!backend/
+!backend/**
+!scripts/
+!scripts/**
+**/__pycache__/
+**/*.pyc

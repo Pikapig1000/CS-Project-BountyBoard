@@ -1,0 +1,27 @@
+# Private runtime data, legacy migration inputs, and backups.
+/data/
+/database/
+/backups/
+BountyBoardV2.3Proto.zip
+
+# Local environments and credentials.
+.venv/
+.env
+.env.*
+!.env.example
+.agents/
+.aws/
+.codex/
+
+# Generated files and editor settings.
+__pycache__/
+*.py[cod]
+*.log
+build/
+.vscode/
+.DS_Store
+Thumbs.db
+
+# Editor recovery files.
+*.swp
+*.swo

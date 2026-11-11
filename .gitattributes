@@ -1,0 +1,5 @@
+# Keep container entrypoints portable across Windows, macOS, and Linux.
+*.sh text eol=lf
+*.py text eol=lf
+Dockerfile text eol=lf
+*.yaml text eol=lf

@@ -1,0 +1,122 @@
+<!-- Bounty Board single-page interface for browsing tasks, managing activity, accounts, and reviews. -->
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Bounty Board — Small jobs, local help</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=DM+Sans:wght@400;500;600;700&family=Fraunces:opsz,wght@9..144,600;9..144,700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/style.css" />
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="#" data-view="browse"><span class="brand-mark">B</span>Bounty Board</a>
+    <nav class="main-nav" aria-label="Main navigation">
+      <button class="nav-btn active" data-view="browse">Discover tasks</button>
+      <button class="nav-btn" data-view="activity">Activity</button>
+    </nav>
+    <div class="nav-actions">
+      <div id="accountArea"><button id="openAuth" class="avatar-login">Sign in</button></div>
+      <button class="post-button host-only hidden" id="openPostTask">Post a task <span>+</span></button>
+    </div>
+  </header>
+
+  <main>
+    <section id="browseView" class="view active">
+      <section class="hero" id="discover">
+        <div class="hero-copy">
+          <p class="eyebrow">THE LOCAL TASK MARKETPLACE</p>
+          <h1>Small jobs.<br><em>Real help.</em></h1>
+          <p class="hero-text">Find everyday work worth your time, or post a quick task for someone nearby — mowing, pet sitting, babysitting, errands, moving help, and more.</p>
+          <div class="search-wrap">
+            <span class="search-icon">⌕</span>
+            <input id="searchInput" type="search" placeholder="Search lawn care, dog sitting, babysitting..." autocomplete="off" />
+            <button id="searchButton" type="button">Search</button>
+          </div>
+          <div class="popular"><span>Popular:</span><button data-query="lawn">Lawn care</button><button data-query="dog">Dog sitting</button><button data-query="babysit">Babysitting</button></div>
+        </div>
+
+        <aside id="activityPeek" class="hero-card activity-card" tabindex="0" role="button" aria-label="Open activity">
+          <div class="card-topline"><span class="live-dot"></span> ACTIVITY PEEK <span id="activityBadge" class="peek-badge hidden">0</span></div>
+          <div class="activity-orb">↗</div>
+          <p class="mini-label">LATEST UPDATE</p>
+          <h2 id="activityPeekHeadline">Sign in to see activity</h2>
+          <p id="activityPeekDetail" class="peek-detail">Applications, accepted quests, and task updates appear here.</p>
+          <div class="peek-footer"><span>Open activity</span><strong>→</strong></div>
+        </aside>
+      </section>
+
+      <section class="categories" aria-label="Task categories">
+        <div class="section-heading"><p class="eyebrow">EXPLORE BY TYPE</p><h2>Pick a small job.</h2></div>
+        <div class="category-grid" id="categoryFilters">
+          <button class="category-card selected" data-category="All"><b>✦</b><span>All tasks</span><small>Everything open</small></button>
+          <button class="category-card" data-category="Yard Work"><b>🌱</b><span>Yard Work</span><small>Mowing & outside help</small></button>
+          <button class="category-card" data-category="Pet Care"><b>🐕</b><span>Pet Care</span><small>Walking & sitting</small></button>
+          <button class="category-card" data-category="Childcare"><b>🧸</b><span>Childcare</span><small>Babysitting help</small></button>
+          <button class="category-card" data-category="Errands & Moving"><b>📦</b><span>Errands & Moving</span><small>Pickup & lifting help</small></button>
+          <button class="category-card" data-category="Misc"><b>◇</b><span>Misc</span><small>Everything else</small></button>
+        </div>
+      </section>
+
+      <section class="task-section">
+        <div class="task-toolbar">
+          <div><p class="eyebrow">OPEN TASKS</p><h2><span id="taskCount">0 tasks</span> ready to claim</h2></div>
+          <label class="sort-label">Sort by <select id="sortSelect"><option value="newest">Newest first</option><option value="budget-high">Highest pay</option><option value="budget-low">Lowest pay</option></select></label>
+        </div>
+        <div class="task-list" id="taskGrid"></div>
+      </section>
+
+      <section class="workflow">
+        <div><p class="eyebrow">ONE CLEAR PATH</p><h2>Post it.<br>Claim it.<br><em>Close it out.</em></h2></div>
+        <div class="steps">
+          <article><span>01</span><h3>Post the task</h3><p>Hosts describe a small job, set the pay, payment preference, and deadline.</p></article>
+          <article><span>02</span><h3>Pick the person</h3><p>Clients request tasks. Hosts can review activity, ratings, and choose who gets it.</p></article>
+          <article><span>03</span><h3>Finish & review</h3><p>Both sides confirm completion and can leave a rating and review.</p></article>
+        </div>
+      </section>
+    </section>
+
+    <section id="activityView" class="view activity-page">
+      <div class="activity-hero">
+        <div><p class="eyebrow">YOUR BOUNTY BOARD</p><h1>Activity.</h1><p>Applications, accepted tasks, completions, and status updates in one place.</p></div>
+        <button id="refreshActivity" class="outline-button">Refresh</button>
+      </div>
+      <div id="activityLoggedOut" class="activity-empty">
+        <h3>Sign in to view your activity</h3><p>Once signed in, this page shows task applications, assignments, and completion updates.</p><button class="dark-button" data-open-auth>Sign In</button>
+      </div>
+      <div id="activityContent" class="hidden">
+        <section class="activity-summary" id="activitySummary"></section>
+        <div class="activity-columns">
+          <section class="activity-panel"><div class="panel-heading"><h2>Applications & Quests</h2><span>Latest updates</span></div><div id="activityApplications"></div></section>
+        </div>
+        <section class="activity-panel"><div class="panel-heading"><h2>My Tasks</h2><span>Posted or accepted tasks</span></div><div id="activityTasks"></div></section>
+      </div>
+    </section>
+  </main>
+
+  <footer><a class="brand" href="#"><span class="brand-mark">B</span>Bounty Board</a><p>CS.4398 Software Engineering Project</p><div><a href="#" data-view="browse">Tasks</a><a href="#" data-view="activity">Activity</a></div></footer>
+
+  <div id="toast" class="toast hidden"></div>
+
+  <dialog id="authModal"><div class="modal auth-modal"><button class="close" data-close-modal="authModal">×</button><div class="auth-tabs"><button class="auth-tab active" data-auth-mode="login">Sign In</button><button class="auth-tab" data-auth-mode="register">Create Account</button></div><form id="loginForm"><p class="eyebrow">ACCOUNT</p><h2>Welcome back.</h2><label>Username<input name="username" required autocomplete="username"></label><label>Password<input name="password" type="password" required autocomplete="current-password"></label><button class="create-task" type="submit">Sign in →</button></form><form id="registerForm" class="hidden"><p class="eyebrow">NEW ACCOUNT</p><h2>Join the board.</h2><label>Username<input name="username" required></label><label>Display name<input name="displayName" required></label><label>Password<input name="password" type="password" minlength="15" maxlength="256" autocomplete="new-password" required></label><label>Role<select name="role"><option value="client">Client — take tasks</option><option value="host">Host — post tasks</option></select></label><label>Bio<textarea name="bio" rows="3"></textarea></label><button class="create-task" type="submit">Create account →</button></form></div></dialog>
+
+  <dialog id="postTaskModal"><form id="postTaskForm" class="modal"><button class="close" type="button" data-close-modal="postTaskModal">×</button><p class="eyebrow">CREATE A TASK</p><h2>Put a small job<br>on the board.</h2><label>What needs doing?<input name="title" required placeholder="e.g. Help me mow my lawn"></label><label>Description<textarea name="description" rows="4" required></textarea></label><label>Category<select name="category"><option>Yard Work</option><option>Pet Care</option><option>Childcare</option><option>Errands & Moving</option><option>Misc</option></select></label><label>Pay amount ($)<input name="budget" required type="number" min="0" max="9999999999.99" step="0.01" placeholder="35"></label><label>Payment method<select name="paymentMethod"><option>Cash</option><option>Zelle</option><option>Cash App</option></select></label><label>Deadline<input name="deadline" type="date"></label><button class="create-task" type="submit">Publish task →</button></form></dialog>
+
+
+  <dialog id="profileModal">
+    <div class="modal profile-modal">
+      <button class="close" type="button" data-close-modal="profileModal">×</button>
+      <div id="profileModalBody">
+        <p class="eyebrow">PROFILE</p>
+        <h2>Loading…</h2>
+      </div>
+    </div>
+  </dialog>
+
+  <dialog id="reviewModal"><form id="reviewForm" class="modal"><button class="close" type="button" data-close-modal="reviewModal">×</button><input type="hidden" name="taskId"><input type="hidden" name="reviewedUsername"><p class="eyebrow">TASK COMPLETE</p><h2>Leave a review.</h2><label>Rating<select name="rating"><option value="5">5 — Excellent</option><option value="4">4 — Good</option><option value="3">3 — Okay</option><option value="2">2 — Poor</option><option value="1">1 — Very poor</option></select></label><label>Comment<textarea name="comment" rows="4"></textarea></label><button class="create-task" type="submit">Submit review →</button></form></dialog>
+
+  <script src="/app.js"></script>
+</body>
+</html>
