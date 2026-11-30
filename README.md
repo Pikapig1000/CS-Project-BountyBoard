@@ -71,9 +71,3 @@ cloudflared tunnel --url http://127.0.0.1:5000 --protocol http2
 ```
 
 Open the new `https://...trycloudflare.com` address on your phone or another computer. The server now accepts both normal Content-Length requests and proxy-style chunked requests, so `--no-chunked-encoding` is not required.
-
-## Database behavior
-
-SQLite is the only runtime data source. The old editable account/task/review INI synchronization system is not used. On the first run, the backend creates `data/bountyboard.db` from `database/schema.sql` and inserts a small set of demo records if the users table is empty.
-
-Passwords are stored as salted PBKDF2-HMAC-SHA256 hashes. The browser never receives password hashes or exact task coordinates.
