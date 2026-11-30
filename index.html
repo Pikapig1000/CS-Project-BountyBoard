@@ -1,0 +1,258 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Bounty Board — Small jobs, real people</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=DM+Sans:wght@400;500;600;700&family=Fraunces:opsz,wght@9..144,600;9..144,700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <header class="topbar">
+    <button class="brand" data-view="browse" type="button"><span class="brand-mark">B</span><span>Bounty Board</span></button>
+    <nav class="main-nav" aria-label="Main navigation">
+      <button class="nav-link active" data-view="browse" type="button">Discover tasks</button>
+      <a href="#how-it-works">How it works</a>
+      <button class="nav-link" data-view="activity" type="button">Activity <span id="activityCount" class="nav-count hidden">0</span></button>
+    </nav>
+    <div class="nav-actions" id="accountArea">
+      <button class="secondary-button" id="loginButton" type="button">Sign in</button>
+    </div>
+  </header>
+
+  <main>
+    <section id="browseView">
+      <section class="hero" id="discover">
+        <div class="hero-copy">
+          <p class="eyebrow">THE SMALL-TASK MARKETPLACE</p>
+          <h1>Good help is<br /><em>out there.</em></h1>
+          <p class="hero-text">Find a task worth your time, or post an everyday job for someone nearby or remote to take on.</p>
+          <div class="search-wrap">
+            <span class="search-icon">⌕</span>
+            <input id="taskSearch" type="search" placeholder="What do you want to work on?" autocomplete="off" />
+            <button id="searchButton" type="button">Search</button>
+          </div>
+        </div>
+
+        <aside class="hero-card activity-checklist-card" aria-label="Your activity">
+          <div class="card-topline"><span class="live-dot"></span> YOUR ACTIVITY <span id="heroActivityStatus">SIGNED OUT</span></div>
+          <div class="activity-card-heading">
+            <p class="mini-label">TASK STATUS</p>
+            <h2 id="heroActivityTitle">Sign in to view your activity.</h2>
+          </div>
+          <div id="heroChecklist" class="hero-task-list">
+            <p class="hero-activity-copy">See the tasks you are currently working on and jump back into your Activity page.</p>
+          </div>
+          <button id="heroActivityButton" class="hero-activity-button" type="button" data-open-auth>Sign in →</button>
+        </aside>
+      </section>
+
+      <section class="categories" aria-label="Task categories">
+        <div class="section-heading">
+          <p class="eyebrow">EXPLORE BY CATEGORY</p>
+          <h2>Pick your pursuit.</h2>
+        </div>
+        <div class="category-grid" id="categoryGrid">
+          <button class="category-card selected" data-category="All" type="button"><b>✦</b><span>All tasks</span><small>Browse everything</small></button>
+          <button class="category-card" data-category="Yard Work" type="button"><b>⌁</b><span>Yard Work</span><small>Outdoor help</small></button>
+          <button class="category-card" data-category="Pet Care" type="button"><b>●</b><span>Pet Care</span><small>Pets & sitting</small></button>
+          <button class="category-card" data-category="Childcare" type="button"><b>◇</b><span>Childcare</span><small>Family help</small></button>
+          <button class="category-card" data-category="Errands & Moving" type="button"><b>↗</b><span>Errands & Moving</span><small>Get things done</small></button>
+          <button class="category-card" data-category="Misc" type="button"><b>+</b><span>Misc</span><small>Everything else</small></button>
+        </div>
+      </section>
+
+      <section class="task-section">
+        <div class="task-toolbar">
+          <div>
+            <p class="eyebrow">OPEN TASKS</p>
+            <h2><span id="resultCount">0</span> tasks ready to claim</h2>
+          </div>
+          <label class="sort-label">Sort by
+            <select id="sortTasks">
+              <option value="newest">Newest first</option>
+              <option value="highest">Highest budget</option>
+            </select>
+          </label>
+        </div>
+        <div class="task-list" id="taskList"></div>
+        <div class="empty-state hidden" id="emptyState">
+          <span>⌕</span>
+          <h3>No tasks found</h3>
+          <p>Try another search or browse all categories.</p>
+        </div>
+      </section>
+
+      <section class="workflow" id="how-it-works">
+        <div class="workflow-intro">
+          <p class="eyebrow">HOW IT WORKS</p>
+          <h2>From posting<br />to finished.</h2>
+          <p>Bounty Board keeps small jobs simple from the first post through the final review.</p>
+        </div>
+        <div class="steps">
+          <article>
+            <span>01</span>
+            <h3>Post or discover</h3>
+            <p>Hosts post a task with the details, payment amount, and deadline. Clients browse the board and apply to work that fits.</p>
+          </article>
+          <article>
+            <span>02</span>
+            <h3>Choose and complete</h3>
+            <p>Hosts review applicants and choose who they want to work with. Both sides can track the task through Activity.</p>
+          </article>
+          <article>
+            <span>03</span>
+            <h3>Confirm and review</h3>
+            <p>When the job is done, both sides confirm completion and can leave a review that appears on the other user's profile.</p>
+          </article>
+        </div>
+      </section>
+
+      <footer>
+        <button class="brand footer-brand" data-view="browse" type="button"><span class="brand-mark">B</span>Bounty Board</button>
+        <p>Small jobs. Real people. Reputation that travels.</p>
+        <div><a href="#how-it-works">How it works</a><button class="footer-link" type="button" data-open-terms>Terms &amp; Conditions</button></div>
+      </footer>
+    </section>
+
+    <section id="activityView" class="hidden activity-view">
+      <div class="page-heading">
+        <div><p class="eyebrow">YOUR WORKFLOW</p><h1>Activity</h1></div>
+        <button id="refreshActivity" class="secondary-button" type="button">Refresh</button>
+      </div>
+      <div id="signedOutActivity" class="callout">
+        <strong>Sign in to see Activity.</strong>
+        <p>Applications, assignments, completion, and reviews appear here.</p>
+      </div>
+      <div id="signedInActivity" class="hidden">
+        <div class="summary-grid">
+          <article><strong id="pendingCount">0</strong><span>Pending</span></article>
+          <article><strong id="activeCount">0</strong><span>Active</span></article>
+          <article><strong id="reviewCount">0</strong><span>Ready to review</span></article>
+        </div>
+        <div class="activity-columns">
+          <section class="activity-panel">
+            <div class="panel-heading"><p class="eyebrow">APPLICATIONS</p><h2>Application activity</h2></div>
+            <div id="activityApplications" class="activity-list"></div>
+          </section>
+          <section class="activity-panel">
+            <div class="panel-heading"><p class="eyebrow">ASSIGNMENTS</p><h2>Tasks in progress</h2></div>
+            <div id="activityTasks" class="activity-list"></div>
+          </section>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <div id="toast" class="toast hidden" role="status"></div>
+
+  <dialog id="authModal">
+    <div class="modal auth-modal">
+      <button class="close" type="button" data-close="authModal">×</button>
+      <div class="auth-tabs">
+        <button class="active" type="button" data-auth-tab="login">Sign in</button>
+        <button type="button" data-auth-tab="register">Create account</button>
+      </div>
+      <form id="loginForm" class="form-stack">
+        <p class="eyebrow">WELCOME BACK</p><h2>Sign in.</h2>
+        <label>Username<input name="username" autocomplete="username" required maxlength="24" /></label>
+        <label>Password<input name="password" type="password" autocomplete="current-password" required maxlength="128" /></label>
+        <button class="primary-button" type="submit">Sign in →</button>
+      </form>
+      <form id="registerForm" class="form-stack hidden">
+        <p class="eyebrow">NEW ACCOUNT</p><h2>Join the board.</h2>
+        <label>Username<input name="username" required minlength="3" maxlength="24" /></label>
+        <label>Display name<input name="display_name" required minlength="2" maxlength="60" /></label>
+        <label>Password<input name="password" type="password" required minlength="10" maxlength="128" /></label>
+        <label>Role<select name="role"><option value="client">Client — find tasks</option><option value="host">Host — post tasks</option></select></label>
+        <label class="terms-check"><input name="terms_accepted" type="checkbox" value="1" required /><span>I agree to the <button type="button" class="inline-link" data-open-terms>Terms &amp; Conditions</button>.</span></label>
+        <p class="terms-summary">Bounty Board is a third-party marketplace. Users are responsible for lawful, safe tasks and for honoring agreements made with each other.</p>
+        <button class="primary-button" type="submit">Create account →</button>
+      </form>
+    </div>
+  </dialog>
+
+  <dialog id="taskModal">
+    <div class="modal wide-modal">
+      <button class="close" type="button" data-close="taskModal">×</button>
+      <p class="eyebrow">CREATE A TASK</p><h2>Post a new<br />task.</h2>
+      <form id="taskForm" class="form-grid">
+        <label class="span-2">What needs doing?<input name="title" required minlength="3" maxlength="120" placeholder="e.g. Help me mow my lawn" /></label>
+        <label class="span-2">Description<textarea name="description" required minlength="5" maxlength="1200" rows="4" placeholder="What should the Client know?"></textarea></label>
+        <label>Category<select name="category"><option>Yard Work</option><option>Pet Care</option><option>Childcare</option><option>Errands & Moving</option><option>Misc</option></select></label>
+        <label>Fixed amount ($)<input name="budget" type="number" min="1" max="10000" step="0.01" required /></label>
+        <label>Payment method<select name="payment_method"><option>Cash</option><option>Zelle</option><option>Cash App</option></select></label>
+        <label>Deadline<input name="deadline" type="date" /></label>
+        <fieldset class="span-2 mode-fieldset">
+          <legend>Task type</legend>
+          <label><input type="radio" name="work_mode" value="in_person" checked /> In person</label>
+          <label><input type="radio" name="work_mode" value="remote" /> Remote</label>
+        </fieldset>
+        <div id="inPersonFields" class="span-2 location-fields">
+          <label>Location<input name="location_label" maxlength="100" placeholder="e.g. San Marcos, TX" /></label>
+          <p class="helper-text span-2">Enter a general public location for the task. Do not enter a private home address.</p>
+        </div>
+        <p class="task-policy span-2">By posting, you confirm that this task is lawful, safe, accurately described, and does not request prohibited goods or services.</p>
+        <button class="primary-button span-2" type="submit">Publish task →</button>
+      </form>
+    </div>
+  </dialog>
+
+  <dialog id="profileModal">
+    <div class="modal profile-modal">
+      <button class="close" type="button" data-close="profileModal">×</button>
+      <div id="profileModalBody"><p>Loading profile…</p></div>
+    </div>
+  </dialog>
+
+  <dialog id="reviewModal">
+    <div class="modal">
+      <button class="close" type="button" data-close="reviewModal">×</button>
+      <p class="eyebrow">LEAVE A REVIEW</p><h2 id="reviewHeading">Review this person</h2>
+      <form id="reviewForm" class="form-stack">
+        <input type="hidden" name="task_id" /><input type="hidden" name="reviewed_user" />
+        <label>Rating<select name="rating"><option value="5">★★★★★ — 5</option><option value="4">★★★★☆ — 4</option><option value="3">★★★☆☆ — 3</option><option value="2">★★☆☆☆ — 2</option><option value="1">★☆☆☆☆ — 1</option></select></label>
+        <label>Comment<textarea name="comment" maxlength="600" rows="4" placeholder="How did the task go?"></textarea></label>
+        <button class="primary-button" type="submit">Submit review →</button>
+      </form>
+    </div>
+  </dialog>
+
+  <dialog id="termsModal">
+    <div class="modal terms-modal">
+      <button class="close" type="button" data-close="termsModal">×</button>
+      <p class="eyebrow">BOUNTY BOARD</p><h2>Terms &amp; Conditions</h2>
+      <div class="terms-copy">
+        <h3>1. Marketplace role</h3>
+        <p>Bounty Board is a third-party marketplace that helps Hosts and Clients find each other. Bounty Board is not the employer, contractor, payment processor, insurer, or representative of either user and is not a party to agreements users make with one another.</p>
+        <h3>2. User responsibility</h3>
+        <p>Users are responsible for deciding whether a task is lawful, safe, appropriate, and within their abilities. Users should use reasonable judgment before meeting another person, entering a location, sharing information, or performing work.</p>
+        <h3>3. Agreements and payment</h3>
+        <p>Hosts and Clients agree to make a good-faith effort to honor the task description, agreed payment, timing, and other commitments they accept. Payments occur outside Bounty Board, and Bounty Board does not guarantee payment, performance, quality, or completion.</p>
+        <h3>4. Damage, injury, and disputes</h3>
+        <p>Users are responsible for their own conduct and interactions. To the extent allowed by applicable law, Bounty Board is not responsible for injuries, property damage, financial losses, disagreements, or other damages arising from user-to-user tasks or transactions.</p>
+        <h3>5. Prohibited tasks</h3>
+        <p>Users may not post tasks that request illegal activity, violence, exploitation, explicit sexual services, trafficking, fraud, theft, malicious computer activity, illegal drug sales, explosives, or other clearly prohibited goods or services. Bounty Board may reject or remove content that violates these rules.</p>
+      </div>
+      <button class="primary-button" type="button" data-close="termsModal">Close</button>
+    </div>
+  </dialog>
+
+  <dialog id="passwordModal">
+    <div class="modal">
+      <button class="close" type="button" data-close="passwordModal">×</button>
+      <p class="eyebrow">SECURITY</p><h2>Change password.</h2>
+      <form id="passwordForm" class="form-stack">
+        <label>Current password<input name="current_password" type="password" autocomplete="current-password" required /></label>
+        <label>New password<input name="new_password" type="password" autocomplete="new-password" minlength="10" maxlength="128" required /></label>
+        <label>Confirm new password<input name="confirm_password" type="password" autocomplete="new-password" minlength="10" maxlength="128" required /></label>
+        <button class="primary-button" type="submit">Update password →</button>
+      </form>
+    </div>
+  </dialog>
+
+  <script src="app.js"></script>
+</body>
+</html>
