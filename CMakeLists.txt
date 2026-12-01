@@ -14,7 +14,7 @@ add_executable(bounty_board_server backend/src/main.cpp)
 
 target_link_libraries(bounty_board_server PRIVATE SQLite::SQLite3 OpenSSL::Crypto Threads::Threads)
 if(WIN32)
-    target_link_libraries(bounty_board_server PRIVATE ws2_32)
+    target_link_libraries(bounty_board_server PRIVATE ws2_32 advapi32)
 endif()
 
 file(TO_CMAKE_PATH "${CMAKE_SOURCE_DIR}" BOUNTY_PROJECT_ROOT)

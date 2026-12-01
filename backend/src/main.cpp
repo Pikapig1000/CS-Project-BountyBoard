@@ -89,6 +89,8 @@ static std::mutex g_sessionMutex;
 static std::unordered_map<std::string, LoginThrottle> g_loginThrottle;
 static std::mutex g_throttleMutex;
 
+void initializeMessaging(sqlite3* db);
+
 // Basic string helpers used by request parsing and JSON output.
 std::string lower(std::string value) {
     std::transform(value.begin(), value.end(), value.begin(), [](unsigned char c) { return static_cast<char>(std::tolower(c)); });
@@ -250,6 +252,8 @@ std::string randomToken(size_t bytes = 32) {
     return bytesToHex(data.data(), data.size());
 }
 
+#include "message_crypto.h"
+
 // SQLite helpers open a short-lived connection per request and wait briefly for concurrent writes.
 void execSql(sqlite3* db, const std::string& sql) {
     char* error = nullptr;
@@ -381,6 +385,7 @@ void initializeDatabase() {
             sqlite3_bind_text(review, 5, "Showed up on time and finished the task carefully.", -1, SQLITE_TRANSIENT); sqlite3_step(review); sqlite3_finalize(review);
             execSql(db, "COMMIT;");
         }
+        initializeMessaging(db);
     } catch (...) {
         sqlite3_close(db);
         throw;
@@ -739,6 +744,14 @@ std::string activityJson(sqlite3* db, int userId) {
               << ",\"relationship\":" << jstr(role=="host" ? "You are the Host" : "You are the Client")
               << ",\"assignedTo\":" << jstr(otherDisplay)
               << ",\"otherUsername\":" << jstr(otherUsername)
+              << ",\"contextId\":" << jstr([&] {
+                    sqlite3_stmt* cs=nullptr;
+                    sqlite3_prepare_v2(db,"SELECT context_id FROM message_contexts WHERE task_id=? ORDER BY created_at DESC,context_id DESC LIMIT 1",-1,&cs,nullptr);
+                    sqlite3_bind_int(cs,1,taskId);
+                    std::string id=sqlite3_step(cs)==SQLITE_ROW?columnText(cs,0):"";
+                    sqlite3_finalize(cs);
+                    return id;
+                 }())
               << ",\"canComplete\":" << (canComplete?"true":"false")
               << ",\"canReview\":" << (canReview?"true":"false")
               << ",\"reviewTargetUsername\":" << jstr(otherUsername) << "}";
@@ -842,6 +855,8 @@ bool allowedPayment(const std::string& value) {
     return std::find(payments.begin(), payments.end(), value) != payments.end();
 }
 
+#include "messaging.h"
+
 // Routes each browser or API request to the correct Bounty Board feature.
 Response routeRequest(const Request& req) {
     if (req.method == "OPTIONS") {
@@ -858,11 +873,20 @@ Response routeRequest(const Request& req) {
     if (req.method=="GET" && req.path=="/style.css") {
         Response response; response.contentType="text/css; charset=utf-8"; response.body=readTextFile(PROJECT/"style.css"); return response;
     }
+    if (req.method=="GET" && req.path=="/messaging.js") {
+        Response response; response.contentType="application/javascript; charset=utf-8";
+        response.body=readTextFile(PROJECT/"messaging.js"); return response;
+    }
     if (req.method=="GET" && req.path=="/favicon.ico") { Response r; r.status=204; r.contentType="image/x-icon"; r.body=""; return r; }
     if (req.method=="GET" && req.path=="/api/health") return jsonResponse(200,"{\"status\":\"ok\"}");
 
     sqlite3* db = openDb();
     try {
+        if (startsWith(req.path,"/api/message-contexts")) {
+            Response response=messaging::route(db,req,currentUserId(req));
+            sqlite3_close(db);
+            return response;
+        }
         if (req.method=="GET" && req.path=="/api/me") {
             int uid=currentUserId(req);
             std::string body = uid ? "{\"user\":"+userJson(db,uid)+"}" : "{\"user\":null}";
@@ -1011,6 +1035,7 @@ Response routeRequest(const Request& req) {
                     sqlite3_prepare_v2(db,"UPDATE applications SET status='accepted' WHERE id=?",-1,&st,nullptr); sqlite3_bind_int(st,1,appId); sqlite3_step(st); sqlite3_finalize(st);
                     sqlite3_prepare_v2(db,"UPDATE applications SET status='rejected' WHERE task_id=? AND id<>? AND status='pending'",-1,&st,nullptr); sqlite3_bind_int(st,1,taskId); sqlite3_bind_int(st,2,appId); sqlite3_step(st); sqlite3_finalize(st);
                     sqlite3_prepare_v2(db,"UPDATE tasks SET status='assigned',assigned_client_id=? WHERE id=? AND status='open'",-1,&st,nullptr); sqlite3_bind_int(st,1,clientId); sqlite3_bind_int(st,2,taskId); sqlite3_step(st); sqlite3_finalize(st);
+                    messaging::ensureContext(db,taskId);
                 } else {
                     sqlite3_prepare_v2(db,"UPDATE applications SET status='rejected' WHERE id=?",-1,&st,nullptr); sqlite3_bind_int(st,1,appId); sqlite3_step(st); sqlite3_finalize(st);
                 }
@@ -1031,6 +1056,7 @@ Response routeRequest(const Request& req) {
                 if (uid==hostId) hostDone=1; else clientDone=1;
                 std::string nextStatus=(hostDone&&clientDone)?"completed":"assigned";
                 sqlite3_prepare_v2(db,"UPDATE tasks SET host_completed=?,client_completed=?,status=? WHERE id=?",-1,&st,nullptr); sqlite3_bind_int(st,1,hostDone); sqlite3_bind_int(st,2,clientDone); sqlite3_bind_text(st,3,nextStatus.c_str(),-1,SQLITE_TRANSIENT); sqlite3_bind_int(st,4,taskId); sqlite3_step(st); sqlite3_finalize(st);
+                if(nextStatus=="completed") messaging::closeForTask(db,taskId,uid);
                 execSql(db,"COMMIT;");
             } catch (...) { try { execSql(db,"ROLLBACK;"); } catch (...) {} sqlite3_close(db); throw; }
             sqlite3_close(db); return jsonResponse(200,"{\"ok\":true}");
@@ -1173,7 +1199,7 @@ std::string statusText(int status) {
     switch(status) {
         case 200:return "OK"; case 201:return "Created"; case 204:return "No Content"; case 400:return "Bad Request";
         case 401:return "Unauthorized"; case 403:return "Forbidden"; case 404:return "Not Found"; case 409:return "Conflict";
-        case 413:return "Payload Too Large"; case 429:return "Too Many Requests"; case 500:return "Internal Server Error";
+        case 405:return "Method Not Allowed"; case 413:return "Payload Too Large"; case 429:return "Too Many Requests"; case 500:return "Internal Server Error";
         default:return "OK";
     }
 }
@@ -1224,7 +1250,9 @@ void handleClient(socket_t client, std::string remoteAddress) {
 }
 
 // Starts the Bounty Board server and accepts incoming browser connections.
-int main() {
+int main(int argc, char* argv[]) {
+    bool migrateOnly=argc==2 && std::string(argv[1])=="--migrate-messages";
+    if(argc>1 && !migrateOnly) { std::cerr << "Usage: bounty_board_server [--migrate-messages]\n"; return 1; }
 #ifndef _WIN32
     signal(SIGPIPE,SIG_IGN);
 #endif
@@ -1232,8 +1260,10 @@ int main() {
     WSADATA wsaData{};
     if (WSAStartup(MAKEWORD(2,2),&wsaData)!=0) { std::cerr << "WSAStartup failed\n"; return 1; }
 #endif
-    try { initializeDatabase(); }
+    try { message_crypto::key.load(); initializeDatabase(); }
     catch (const std::exception& e) { std::cerr << "Database initialization failed: " << e.what() << '\n'; return 1; }
+
+    if(migrateOnly) { std::cout << "Message encryption initialized; migration complete.\n"; return 0; }
 
     int port=5000;
     if (const char* value=std::getenv("PORT")) { try { port=std::stoi(value); } catch (...) {} }

@@ -17,7 +17,7 @@ async function api(path,{method='GET',data=null,query=null}={}){
   const response=await fetch(url,options);
   const text=await response.text();
   let payload={};try{payload=text?JSON.parse(text):{}}catch{payload={error:text||`HTTP ${response.status}`}}
-  if(!response.ok)throw new Error(payload.error||`Request failed (${response.status})`);
+  if(!response.ok){const error=new Error(payload.error||`Request failed (${response.status})`);error.status=response.status;throw error;}
   return payload;
 }
 
@@ -42,6 +42,7 @@ async function loadMe(){
 
 // Renders the correct account controls for signed-in or signed-out users.
 function renderAccount(){
+  window.messaging?.setUser(state.me?.username||null);
   const area=$('#accountArea');
   if(!state.me){area.innerHTML='<button class="secondary-button" id="loginButton" type="button">Sign in</button>';renderHeroActivity();return}
   renderHeroActivity();
@@ -158,12 +159,13 @@ function renderTasks(){const tasks=sortedTasks();$('#resultCount').textContent=t
 async function loadActivity(){
   if(!state.me){$('#signedOutActivity').classList.remove('hidden');$('#signedInActivity').classList.add('hidden');$('#activityCount').classList.add('hidden');renderHeroActivity();return}
   try{
-    const data=await api('/api/activity');$('#signedOutActivity').classList.add('hidden');$('#signedInActivity').classList.remove('hidden');
+    const epoch=state.authEpoch;
+    const data=await api('/api/activity');if(epoch!==state.authEpoch)return;$('#signedOutActivity').classList.add('hidden');$('#signedInActivity').classList.remove('hidden');
     const summary=data.summary||{},tasks=data.tasks||[];renderHeroActivity(tasks);$('#pendingCount').textContent=summary.pending||0;$('#activeCount').textContent=summary.active||0;$('#reviewCount').textContent=summary.reviews||0;
     const total=(summary.pending||0)+(summary.active||0)+(summary.reviews||0);$('#activityCount').textContent=total;$('#activityCount').classList.toggle('hidden',total===0);
     const apps=data.applications||[];$('#activityApplications').innerHTML=apps.length?apps.map(a=>`<article class="activity-item"><strong>${escapeHtml(a.title)}</strong><p>${escapeHtml(a.text)}</p><span class="status ${escapeHtml(a.status)}">${escapeHtml(a.status)}</span><div class="activity-item-actions"><button class="small-button" data-profile-user="${escapeHtml(a.otherUsername)}" type="button">View profile & reviews</button>${a.canDecide?`<button class="small-button success-button" data-app-decision="${a.applicationId}" data-decision="accepted" type="button">Accept</button><button class="small-button danger-button" data-app-decision="${a.applicationId}" data-decision="rejected" type="button">Reject</button>`:''}${a.canWithdraw?`<button class="small-button danger-button" data-withdraw-application="${a.applicationId}" type="button">Withdraw application</button>`:''}</div></article>`).join(''):'<p class="helper-text">No application activity yet.</p>';
-    $('#activityTasks').innerHTML=tasks.length?tasks.map(t=>`<article class="activity-item"><strong>${escapeHtml(t.title)}</strong><p>${escapeHtml(t.relationship)} · ${money(t.budget)} · <span class="status ${escapeHtml(t.status)}">${escapeHtml(t.status)}</span></p>${t.assignedTo?`<p>Working with <button class="person-link" data-profile-user="${escapeHtml(t.otherUsername)}" type="button">${escapeHtml(t.assignedTo)}</button></p>`:''}<div class="activity-item-actions">${t.otherUsername?`<button class="small-button" data-profile-user="${escapeHtml(t.otherUsername)}" type="button">View profile & reviews</button>`:''}${t.canComplete?`<button class="small-button success-button" data-complete-task="${t.id}" type="button">Mark my side complete</button>`:''}${t.canReview?`<button class="small-button" data-review-task="${t.id}" data-reviewed-user="${escapeHtml(t.reviewTargetUsername)}" type="button">Leave review</button>`:''}</div></article>`).join(''):'<p class="helper-text">No assigned tasks yet.</p>';
-  }catch(e){if(e.message.includes('Sign in')){state.authEpoch++;state.me=null;renderAccount();loadActivity()}else showToast(e.message,true)}
+    $('#activityTasks').innerHTML=tasks.length?tasks.map(t=>`<article class="activity-item"><strong>${escapeHtml(t.title)}</strong><p>${escapeHtml(t.relationship)} · ${money(t.budget)} · <span class="status ${escapeHtml(t.status)}">${escapeHtml(t.status)}</span></p>${t.assignedTo?`<p>Working with <button class="person-link" data-profile-user="${escapeHtml(t.otherUsername)}" type="button">${escapeHtml(t.assignedTo)}</button></p>`:''}<div class="activity-item-actions">${t.otherUsername?`<button class="small-button" data-profile-user="${escapeHtml(t.otherUsername)}" type="button">View profile & reviews</button>`:''}${messageButton(t)}${t.canComplete?`<button class="small-button success-button" data-complete-task="${t.id}" type="button">Mark my side complete</button>`:''}${t.canReview?`<button class="small-button" data-review-task="${t.id}" data-reviewed-user="${escapeHtml(t.reviewTargetUsername)}" type="button">Leave review</button>`:''}</div></article>`).join(''):'<p class="helper-text">No assigned tasks yet.</p>';
+  }catch(e){if(e.status===401){state.authEpoch++;state.me=null;renderAccount();loadActivity()}else showToast(e.message,true)}
 }
 
 // Opens a user profile and displays their ratings and review history.
@@ -177,7 +179,14 @@ async function openProfile(username){
 
 
 // Refreshes task and activity data without overlapping background updates.
-async function refreshVisibleData(){if(state.refreshing)return;state.refreshing=true;try{await loadTasks();if(state.me)await loadActivity()}finally{state.refreshing=false}}
+async function refreshVisibleData(){
+  if(state.refreshing || document.hidden)return;
+  state.refreshing=true;
+  try{
+    await loadTasks();
+    if(state.me){await loadActivity();await window.messaging?.refresh();}
+  }finally{state.refreshing=false}
+}
 
 // Handles account sign-in and refreshes the page state.
 $('#loginForm').addEventListener('submit',async e=>{e.preventDefault();const form=e.currentTarget,button=form.querySelector('button[type="submit"]');button.disabled=true;state.authEpoch++;try{const data=await api('/api/login',{method:'POST',data:Object.fromEntries(new FormData(form))});state.me=data.user;renderAccount();closeModal('authModal');form.reset();showToast(`Welcome back, ${state.me.displayName}.`);await refreshVisibleData()}catch(err){showToast(err.message,true)}finally{button.disabled=false}});
@@ -221,4 +230,10 @@ document.addEventListener('click',async e=>{
 });
 
 // Loads the initial account, tasks, and activity when the website starts.
-(async function bootstrap(){await loadMe();await loadTasks();await loadActivity();setInterval(()=>refreshVisibleData(),15000);window.addEventListener('focus',()=>refreshVisibleData())})();
+(async function bootstrap(){await loadMe();await loadTasks();await loadActivity();await window.messaging?.refresh();setInterval(()=>refreshVisibleData(),15000);window.addEventListener('focus',()=>refreshVisibleData())})();
+
+// Message actions use the assignment context returned by Activity.
+function messageButton(task){
+  if(!task.contextId) return '';
+  return '<button class="small-button" data-message-context="'+escapeHtml(task.contextId)+'" type="button">Message</button>';
+}

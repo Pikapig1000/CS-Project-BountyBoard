@@ -1,0 +1,10 @@
+/build/
+/data/*.db
+/data/*.db-wal
+/data/*.db-shm
+__pycache__/
+*.pyc
+
+# Private encryption material must also live outside the project.
+*.key
+*.pem

@@ -132,6 +132,10 @@
           <article><strong id="activeCount">0</strong><span>Active</span></article>
           <article><strong id="reviewCount">0</strong><span>Ready to review</span></article>
         </div>
+        <section id="messageRequestsPanel" class="message-requests-panel hidden" aria-labelledby="messageRequestsHeading">
+          <h2 id="messageRequestsHeading">Message requests</h2>
+          <div id="messageRequests"></div>
+        </section>
         <div class="activity-columns">
           <section class="activity-panel">
             <div class="panel-heading"><p class="eyebrow">APPLICATIONS</p><h2>Application activity</h2></div>
@@ -253,6 +257,46 @@
     </div>
   </dialog>
 
+  <button id="chatLauncher" class="chat-launcher hidden" type="button" aria-controls="chatDock" aria-expanded="false">
+    Messages <span id="chatBadge" class="chat-badge hidden"></span>
+  </button>
+  <section id="chatDock" class="chat-dock hidden" aria-labelledby="chatHeading">
+    <header class="chat-header">
+      <h2 id="chatHeading">Messages</h2>
+      <button id="chatMinimize" type="button" aria-label="Minimize messages">−</button>
+      <button id="chatClose" type="button" aria-label="Close messages">×</button>
+    </header>
+    <div class="chat-navigation">
+      <label for="chatContexts">Conversation</label>
+      <select id="chatContexts"></select>
+      <button id="chatMoreContexts" class="chat-text-button hidden" type="button">More conversations</button>
+    </div>
+    <div class="chat-context">
+      <strong id="chatPerson"></strong><span id="chatTask"></span><small id="chatContextId"></small>
+    </div>
+    <p class="chat-notice">Messages are saved with this task for support and dispute review.</p>
+    <div id="chatConsent" class="chat-consent">
+      <p id="chatConsentText"></p>
+      <div>
+        <button id="chatRequest" class="small-button hidden" type="button">Request messaging</button>
+        <button id="chatAccept" class="small-button success-button hidden" type="button">Accept messages</button>
+        <button id="chatDecline" class="small-button danger-button hidden" type="button">Decline</button>
+      </div>
+    </div>
+    <button id="chatOlder" class="chat-text-button hidden" type="button">Load older messages</button>
+    <ol id="chatMessages" class="chat-messages" aria-label="Chat history" tabindex="0"></ol>
+    <p id="chatEmpty" class="chat-empty">Choose a task conversation.</p>
+    <p id="chatError" class="chat-error hidden" role="status"></p>
+    <form id="chatForm" class="chat-composer">
+      <label class="chat-input-label" for="chatInput">Message</label>
+      <textarea id="chatInput" rows="2" maxlength="8000" placeholder="Write a message…" disabled></textarea>
+      <div class="chat-send-row">
+        <span id="chatSendStatus" role="status"></span>
+        <button id="chatSend" class="small-button success-button" type="submit" disabled>Send</button>
+      </div>
+    </form>
+  </section>
   <script src="app.js"></script>
+  <script src="messaging.js"></script>
 </body>
 </html>
