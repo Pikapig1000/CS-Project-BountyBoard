@@ -687,18 +687,20 @@ std::string activityJson(sqlite3* db, int userId) {
         }
     } else {
         sqlite3_prepare_v2(db,
-            "SELECT a.id,a.status,t.title,h.username,h.display_name FROM applications a "
+            "SELECT a.id,a.status,t.title,h.username,h.display_name,t.status FROM applications a "
             "JOIN tasks t ON t.id=a.task_id JOIN users h ON h.id=t.host_id WHERE a.client_id=? ORDER BY a.id DESC LIMIT 40",
             -1, &st, nullptr);
         sqlite3_bind_int(st,1,userId);
         while (sqlite3_step(st)==SQLITE_ROW) {
             if (!first) apps << ','; first=false;
+            std::string appStatus=columnText(st,1), taskStatus=columnText(st,5);
             apps << "{\"applicationId\":" << sqlite3_column_int(st,0)
-                 << ",\"status\":" << jstr(columnText(st,1))
+                 << ",\"status\":" << jstr(appStatus)
                  << ",\"title\":" << jstr(columnText(st,2))
                  << ",\"text\":" << jstr("Application with " + columnText(st,4))
                  << ",\"otherUsername\":" << jstr(columnText(st,3))
-                 << ",\"canDecide\":false}";
+                 << ",\"canDecide\":false"
+                 << ",\"canWithdraw\":" << ((appStatus=="pending" && taskStatus=="open") ? "true":"false") << "}";
         }
     }
     sqlite3_finalize(st);
@@ -959,6 +961,39 @@ Response routeRequest(const Request& req) {
             sqlite3_prepare_v2(db,"INSERT INTO applications(task_id,client_id) VALUES(?,?)",-1,&st,nullptr); sqlite3_bind_int(st,1,taskId); sqlite3_bind_int(st,2,uid); int rc=sqlite3_step(st); sqlite3_finalize(st); sqlite3_close(db);
             if (rc!=SQLITE_DONE) return jsonError(rc==SQLITE_CONSTRAINT?409:500,rc==SQLITE_CONSTRAINT?"You already applied to this task.":"Could not apply to task.");
             return jsonResponse(201,"{\"ok\":true}");
+        }
+
+        // Lets a Host cancel an open task before any Client has been accepted.
+        if (req.method=="POST" && std::regex_match(req.path,match,std::regex(R"(^/api/tasks/([0-9]+)/cancel$)"))) {
+            int taskId=std::stoi(match[1].str()); int uid=currentUserId(req);
+            if (!uid) { sqlite3_close(db); return jsonError(401,"Sign in first."); }
+            try {
+                execSql(db,"BEGIN IMMEDIATE;");
+                sqlite3_stmt* st=nullptr;
+                sqlite3_prepare_v2(db,"SELECT host_id,status FROM tasks WHERE id=?",-1,&st,nullptr); sqlite3_bind_int(st,1,taskId);
+                if (sqlite3_step(st)!=SQLITE_ROW) { sqlite3_finalize(st); execSql(db,"ROLLBACK;"); sqlite3_close(db); return jsonError(404,"Task not found."); }
+                int hostId=sqlite3_column_int(st,0); std::string taskStatus=columnText(st,1); sqlite3_finalize(st);
+                if (hostId!=uid) { execSql(db,"ROLLBACK;"); sqlite3_close(db); return jsonError(403,"Only the Host who posted this task can cancel it."); }
+                if (taskStatus!="open") { execSql(db,"ROLLBACK;"); sqlite3_close(db); return jsonError(400,"This task can no longer be cancelled because it has already been accepted or completed."); }
+                sqlite3_prepare_v2(db,"UPDATE tasks SET status='cancelled' WHERE id=? AND status='open'",-1,&st,nullptr); sqlite3_bind_int(st,1,taskId); sqlite3_step(st); sqlite3_finalize(st);
+                sqlite3_prepare_v2(db,"UPDATE applications SET status='rejected' WHERE task_id=? AND status='pending'",-1,&st,nullptr); sqlite3_bind_int(st,1,taskId); sqlite3_step(st); sqlite3_finalize(st);
+                execSql(db,"COMMIT;");
+            } catch (...) { try { execSql(db,"ROLLBACK;"); } catch (...) {} sqlite3_close(db); throw; }
+            sqlite3_close(db); return jsonResponse(200,"{\"ok\":true}");
+        }
+
+        // Lets a Client withdraw a pending application before the Host accepts it.
+        if (req.method=="POST" && std::regex_match(req.path,match,std::regex(R"(^/api/applications/([0-9]+)/withdraw$)"))) {
+            int appId=std::stoi(match[1].str()); int uid=currentUserId(req);
+            if (!uid) { sqlite3_close(db); return jsonError(401,"Sign in first."); }
+            sqlite3_stmt* st=nullptr;
+            sqlite3_prepare_v2(db,"SELECT a.client_id,a.status,t.status FROM applications a JOIN tasks t ON t.id=a.task_id WHERE a.id=?",-1,&st,nullptr); sqlite3_bind_int(st,1,appId);
+            if (sqlite3_step(st)!=SQLITE_ROW) { sqlite3_finalize(st); sqlite3_close(db); return jsonError(404,"Application not found."); }
+            int clientId=sqlite3_column_int(st,0); std::string appStatus=columnText(st,1), taskStatus=columnText(st,2); sqlite3_finalize(st);
+            if (clientId!=uid) { sqlite3_close(db); return jsonError(403,"You can only withdraw your own application."); }
+            if (appStatus!="pending" || taskStatus!="open") { sqlite3_close(db); return jsonError(400,"This application can no longer be withdrawn because the task has already been accepted or closed."); }
+            sqlite3_prepare_v2(db,"UPDATE applications SET status='rejected' WHERE id=? AND client_id=? AND status='pending'",-1,&st,nullptr); sqlite3_bind_int(st,1,appId); sqlite3_bind_int(st,2,uid); sqlite3_step(st); sqlite3_finalize(st);
+            sqlite3_close(db); return jsonResponse(200,"{\"ok\":true}");
         }
 
         if (req.method=="POST" && std::regex_match(req.path,match,std::regex(R"(^/api/applications/([0-9]+)/decision$)"))) {
